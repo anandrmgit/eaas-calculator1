@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EaaS vs Ownership Decision Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.2em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0;
+        }
+        
+        .input-section {
+            background: #f8f9fa;
+            padding: 30px;
+            border-right: 1px solid #e9ecef;
+        }
+        
+        .results-section {
+            padding: 30px;
+            background: white;
+        }
+        
+        .section-title {
+            font-size: 1.5em;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .section-title::before {
+            content: '';
+            width: 4px;
+            height: 24px;
+            background: #3498db;
+            margin-right: 12px;
+            border-radius: 2px;
+        }
+        
+        .input-group {
+            margin-bottom: 25px;
+        }
+        
+        .input-group label {
+            display: block;
+            font-weight: 600;
+            color: #34495e;
+            margin-bottom: 8px;
+            font-size: 0.95em;
+        }
+        
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            background: white;
+        }
+        
+        .input-group input:focus, .input-group select:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+        
+        .help-text {
+            font-size: 0.85em;
+            color: #6c757d;
+            margin-top: 5px;
+            font-style: italic;
+        }
+        
+        .results-grid {
+            display: grid;
+            gap: 20px;
+        }
+        
+        .result-card {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            border-left: 4px solid #3498db;
+            transition: transform 0.2s ease;
+        }
+        
+        .result-card:hover {
+            transform: translateY(-2px);
+        }
+        
+        .result-title {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+        
+        .result-value {
+            font-size: 1.8em;
+            font-weight: 700;
+            color: #27ae60;
+            margin-bottom: 5px;
+        }
+        
+        .result-detail {
+            font-size: 0.9em;
+            color: #6c757d;
+        }
+        
+        .comparison-section {
+            grid-column: 1 / -1;
+            margin-top: 30px;
+            padding: 25px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 10px;
+        }
+        
+        .comparison-title {
+            font-size: 1.4em;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+        
+        .model-comparison {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        
+        .model-title {
+            font-size: 1.2em;
+            font-weight: 600;
+            margin-bottom: 15px;
+            text-align: center;
+            color: #2c3e50;
+        }
+        
+        .model-eaas {
+            border-top: 4px solid #3498db;
+        }
+        
+        .model-ownership {
+            border-top: 4px solid #e74c3c;
+        }
+        
+        .cost-line {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding: 8px 0;
+            border-bottom: 1px solid #f1f2f6;
+        }
+        
+        .cost-line:last-child {
+            border-bottom: none;
+            font-weight: 600;
+            font-size: 1.1em;
+            color: #2c3e50;
+        }
+        
+        .recommendation {
+            grid-column: 1 / -1;
+            margin-top: 25px;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 1.1em;
+        }
+        
+        .recommendation.eaas {
+            background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+            color: white;
+        }
+        
+        .recommendation.ownership {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            color: white;
+        }
+        
+        .recommendation.neutral {
+            background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+            color: white;
+        }
+        
+        .weight-section {
+            margin-top: 30px;
+            padding: 20px;
+            background: #e8f4fd;
+            border-radius: 10px;
+            border: 1px solid #3498db;
+        }
+        
+        .weight-title {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 15px;
+        }
+        
+        .weight-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        .weight-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .weight-input {
+            width: 60px;
+            padding: 5px 8px;
+            border: 1px solid #bdc3c7;
+            border-radius: 4px;
+            text-align: center;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .input-section {
+                border-right: none;
+                border-bottom: 1px solid #e9ecef;
+            }
+            
+            .comparison-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .weight-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>EaaS vs Ownership Decision Calculator</h1>
+            <p>Make data-driven decisions based on your specific business context</p>
+        </div>
+        
+        <div class="main-content">
+            <div class="input-section">
+                <h2 class="section-title">Business Information</h2>
+                
+                <div class="input-group">
+                    <label for="equipmentType">Equipment Type</label>
+                    <select id="equipmentType">
+                        <option value="undercounter">Undercounter Dishwasher</option>
+                        <option value="hood" selected>Hood-Type Dishwasher</option>
+                        <option value="conveyor">Rack/Conveyor Dishwasher</option>
+                    </select>
+                </div>
+                
+                <div class="input-group">
+                    <label for="numUnits">Number of Units</label>
+                    <input type="number" id="numUnits" value="1" min="1" max="50">
+                    <div class="help-text">How many dishwashers do you need?</div>
+                </div>
+                
+                <div class="input-group">
+                    <label for="businessType">Business Type</label>
+                    <select id="businessType">
+                        <option value="single">Single Location Restaurant</option>
+                        <option value="chain" selected>Regional Restaurant Chain</option>
+                        <option value="hotel">Hotel/Hospitality</option>
+                        <option value="healthcare">Healthcare Facility</option>
+                        <option value="institutional">Institutional/Catering</option>
+                    </select>
+                </div>
+                
+                <div class="input-group">
+                    <label for="annualRevenue">Annual Revenue (€)</label>
+                    <input type="number" id="annualRevenue" value="5000000" min="100000" step="100000">
+                    <div class="help-text">Total annual business revenue</div>
+                </div>
+                
+                <div class="input-group">
+                    <label for="cashPosition">Available Cash (€)</label>
+                    <input type="number" id="cashPosition" value="200000" min="0" step="10000">
+                    <div class="help-text">Cash available for equipment purchase</div>
+                </div>
+                
+                <div class="input-group">
+                    <label for="borrowingRate">Cost of Capital (%)</label>
+                    <input type="number" id="borrowingRate" value="6" min="0" max="20" step="0.5">
+                    <div class="help-text">Interest rate for business borrowing</div>
+                </div>
+                
+                <div class="input-group">
+                    <label for="growthPlans">Growth Plans (locations/year)</label>
+                    <input type="number" id="growthPlans" value="2" min="0" max="20">
+                    <div class="help-text">New locations planned annually</div>
+                </div>
+                
+                <div class="input-group">
+                    <label for="sustainabilityPriority">Sustainability Priority</label>
+                    <select id="sustainabilityPriority">
+                        <option value="low">Low Priority</option>
+                        <option value="medium" selected>Medium Priority</option>
+                        <option value="high">High Priority</option>
+                        <option value="critical">Critical Requirement</option>
+                    </select>
+                </div>
+                
+                <div class="weight-section">
+                    <div class="weight-title">Value Component Weights (%)</div>
+                    <div class="weight-grid">
+                        <div class="weight-item">
+                            <span>Cash Flow Value:</span>
+                            <input type="number" class="weight-input" id="cashFlowWeight" value="30" min="0" max="100">
+                        </div>
+                        <div class="weight-item">
+                            <span>Risk Mitigation:</span>
+                            <input type="number" class="weight-input" id="riskWeight" value="25" min="0" max="100">
+                        </div>
+                        <div class="weight-item">
+                            <span>Operational Value:</span>
+                            <input type="number" class="weight-input" id="operationalWeight" value="25" min="0" max="100">
+                        </div>
+                        <div class="weight-item">
+                            <span>Strategic Value:</span>
+                            <input type="number" class="weight-input" id="strategicWeight" value="20" min="0" max="100">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="results-section">
+                <h2 class="section-title">Value Analysis Results</h2>
+                
+                <div class="results-grid">
+                    <div class="result-card">
+                        <div class="result-title">Cash Flow Value</div>
+                        <div class="result-value" id="cashFlowValue">€0</div>
+                        <div class="result-detail">Annual value from capital preservation</div>
+                    </div>
+                    
+                    <div class="result-card">
+                        <div class="result-title">Risk Mitigation Value</div>
+                        <div class="result-value" id="riskValue">€0</div>
+                        <div class="result-detail">Annual value from risk elimination</div>
+                    </div>
+                    
+                    <div class="result-card">
+                        <div class="result-title">Operational Value</div>
+                        <div class="result-value" id="operationalValue">€0</div>
+                        <div class="result-detail">Annual value from efficiency gains</div>
+                    </div>
+                    
+                    <div class="result-card">
+                        <div class="result-title">Strategic Value</div>
+                        <div class="result-value" id="strategicValue">€0</div>
+                        <div class="result-detail">Annual value from strategic benefits</div>
+                    </div>
+                    
+                    <div class="result-card" style="border-left-color: #e74c3c;">
+                        <div class="result-title">Total EaaS Value</div>
+                        <div class="result-value" id="totalValue" style="color: #e74c3c;">€0</div>
+                        <div class="result-detail">Total annual value from EaaS</div>
+                    </div>
+                    
+                    <div class="result-card" style="border-left-color: #f39c12;">
+                        <div class="result-title">EaaS Premium Cost</div>
+                        <div class="result-value" id="premiumCost" style="color: #f39c12;">€0</div>
+                        <div class="result-detail">Additional annual cost vs ownership</div>
+                    </div>
+                </div>
+                
+                <div class="comparison-section">
+                    <h3 class="comparison-title">7-Year Total Cost Comparison</h3>
+                    
+                    <div class="comparison-grid">
+                        <div class="model-comparison model-eaas">
+                            <div class="model-title">EaaS Model</div>
+                            <div class="cost-line">
+                                <span>Monthly Service Fee:</span>
+                                <span id="eaasMonthly">€0</span>
+                            </div>
+                            <div class="cost-line">
+                                <span>Setup & Training:</span>
+                                <span>€0</span>
+                            </div>
+                            <div class="cost-line">
+                                <span>7-Year Total Cost:</span>
+                                <span id="eaasTotal">€0</span>
+                            </div>
+                        </div>
+                        
+                        <div class="model-comparison model-ownership">
+                            <div class="model-title">Ownership Model</div>
+                            <div class="cost-line">
+                                <span>Equipment Purchase:</span>
+                                <span id="ownershipPurchase">€0</span>
+                            </div>
+                            <div class="cost-line">
+                                <span>Maintenance (7 years):</span>
+                                <span id="ownershipMaintenance">€0</span>
+                            </div>
+                            <div class="cost-line">
+                                <span>7-Year Total Cost:</span>
+                                <span id="ownershipTotal">€0</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="recommendation" id="recommendation">
+                        Loading recommendation...
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Equipment specifications and pricing
+        const equipmentSpecs = {
+            undercounter: {
+                purchasePrice: 5750,
+                eaasMonthly: 515,
+                maintenanceAnnual: 1800,
+                baseEfficiencyValue: 2000
+            },
+            hood: {
+                purchasePrice: 13000,
+                eaasMonthly: 1425,
+                maintenanceAnnual: 3000,
+                baseEfficiencyValue: 4000
+            },
+            conveyor: {
+                purchasePrice: 25000,
+                eaasMonthly: 2500,
+                maintenanceAnnual: 4500,
+                baseEfficiencyValue: 8000
+            }
+        };
+
+        // Business type multipliers
+        const businessMultipliers = {
+            single: { risk: 0.7, operational: 0.8, strategic: 0.5 },
+            chain: { risk: 1.2, operational: 1.3, strategic: 1.5 },
+            hotel: { risk: 1.1, operational: 1.0, strategic: 1.2 },
+            healthcare: { risk: 1.4, operational: 0.9, strategic: 1.1 },
+            institutional: { risk: 1.0, operational: 1.0, strategic: 0.8 }
+        };
+
+        // Sustainability value multipliers
+        const sustainabilityMultipliers = {
+            low: 0.5,
+            medium: 1.0,
+            high: 1.5,
+            critical: 2.0
+        };
+
+        function formatCurrency(amount) {
+            return '€' + Math.round(amount).toLocaleString();
+        }
+
+        function calculateValues() {
+            // Get input values
+            const equipmentType = document.getElementById('equipmentType').value;
+            const numUnits = parseInt(document.getElementById('numUnits').value);
+            const businessType = document.getElementById('businessType').value;
+            const annualRevenue = parseInt(document.getElementById('annualRevenue').value);
+            const cashPosition = parseInt(document.getElementById('cashPosition').value);
+            const borrowingRate = parseFloat(document.getElementById('borrowingRate').value) / 100;
+            const growthPlans = parseInt(document.getElementById('growthPlans').value);
+            const sustainabilityPriority = document.getElementById('sustainabilityPriority').value;
+
+            // Get weights
+            const cashFlowWeight = parseInt(document.getElementById('cashFlowWeight').value) / 100;
+            const riskWeight = parseInt(document.getElementById('riskWeight').value) / 100;
+            const operationalWeight = parseInt(document.getElementById('operationalWeight').value) / 100;
+            const strategicWeight = parseInt(document.getElementById('strategicWeight').value) / 100;
+
+            const specs = equipmentSpecs[equipmentType];
+            const multipliers = businessMultipliers[businessType];
+            const sustainabilityMultiplier = sustainabilityMultipliers[sustainabilityPriority];
+
+            // Calculate component values
+            const equipmentCost = specs.purchasePrice * numUnits;
+            
+            // Cash Flow Value
+            const capitalPreservation = equipmentCost;
+            const opportunityCost = capitalPreservation * (borrowingRate + 0.02); // Add risk premium
+            const workingCapitalImprovement = Math.min(annualRevenue * 0.05, equipmentCost * 0.3);
+            const cashFlowValue = (opportunityCost + workingCapitalImprovement * 0.5) * cashFlowWeight;
+
+            // Risk Mitigation Value
+            const maintenancePredictability = specs.maintenanceAnnual * 0.4 * numUnits; // 40% of maintenance as surprise costs
+            const uptimeValue = Math.min(annualRevenue * 0.02, 15000) * numUnits; // 2% revenue risk from downtime
+            const technologyProtection = specs.purchasePrice * 0.15 * numUnits; // 15% obsolescence protection
+            const riskValue = (maintenancePredictability + uptimeValue * 0.3 + technologyProtection * 0.2) * multipliers.risk * riskWeight;
+
+            // Operational Value
+            const efficiencyGains = specs.baseEfficiencyValue * numUnits * multipliers.operational;
+            const staffProductivity = Math.min(annualRevenue * 0.01, 8000) * numUnits;
+            const qualityConsistency = (businessType === 'chain' ? 5000 : 2000) * numUnits;
+            const operationalValue = (efficiencyGains + staffProductivity * 0.5 + qualityConsistency) * operationalWeight;
+
+            // Strategic Value
+            const scalabilityValue = growthPlans * 3000 * numUnits;
+            const sustainabilityValue = specs.baseEfficiencyValue * 0.8 * sustainabilityMultiplier * numUnits;
+            const vendorConsolidation = (numUnits > 1 ? 2000 * numUnits : 1000);
+            const strategicValue = (scalabilityValue + sustainabilityValue + vendorConsolidation) * multipliers.strategic * strategicWeight;
+
+            // Total EaaS Value
+            const totalValue = cashFlowValue + riskValue + operationalValue + strategicValue;
+
+            // Cost calculations
+            const eaasAnnualCost = specs.eaasMonthly * 12 * numUnits;
+            const ownershipAnnualCost = (equipmentCost / 7) + (specs.maintenanceAnnual * numUnits);
+            const premiumCost = eaasAnnualCost - ownershipAnnualCost;
+
+            // 7-year totals
+            const eaasTotal = eaasAnnualCost * 7;
+            const ownershipTotal = equipmentCost + (specs.maintenanceAnnual * numUnits * 7);
+
+            // Update display
+            document.getElementById('cashFlowValue').textContent = formatCurrency(cashFlowValue);
+            document.getElementById('riskValue').textContent = formatCurrency(riskValue);
+            document.getElementById('operationalValue').textContent = formatCurrency(operationalValue);
+            document.getElementById('strategicValue').textContent = formatCurrency(strategicValue);
+            document.getElementById('totalValue').textContent = formatCurrency(totalValue);
+            document.getElementById('premiumCost').textContent = formatCurrency(premiumCost);
+
+            // Cost comparison
+            document.getElementById('eaasMonthly').textContent = formatCurrency(specs.eaasMonthly * numUnits);
+            document.getElementById('eaasTotal').textContent = formatCurrency(eaasTotal);
+            document.getElementById('ownershipPurchase').textContent = formatCurrency(equipmentCost);
+            document.getElementById('ownershipMaintenance').textContent = formatCurrency(specs.maintenanceAnnual * numUnits * 7);
+            document.getElementById('ownershipTotal').textContent = formatCurrency(ownershipTotal);
+
+            // Recommendation
+            const netValue = totalValue - premiumCost;
+            const recommendationEl = document.getElementById('recommendation');
+            
+            if (netValue > 5000) {
+                recommendationEl.textContent = `EaaS Recommended: Net annual value of ${formatCurrency(netValue)} justifies the premium cost.`;
+                recommendationEl.className = 'recommendation eaas';
+            } else if (netValue < -5000) {
+                recommendationEl.textContent = `Ownership Recommended: Total cost savings of ${formatCurrency(Math.abs(netValue))} per year favor ownership.`;
+                recommendationEl.className = 'recommendation ownership';
+            } else {
+                recommendationEl.textContent = `Marginal Decision: Net difference of ${formatCurrency(Math.abs(netValue))} suggests either model could work.`;
+                recommendationEl.className = 'recommendation neutral';
+            }
+        }
+
+        // Add event listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add event listeners to all inputs
+            const inputs = document.querySelectorAll('input, select');
+            inputs.forEach(input => {
+                input.addEventListener('change', calculateValues);
+                input.addEventListener('input', calculateValues);
+            });
+
+            // Validate weights total to 100%
+            const weightInputs = document.querySelectorAll('.weight-input');
+            weightInputs.forEach(input => {
+                input.addEventListener('input', function() {
+                    const total = Array.from(weightInputs).reduce((sum, inp) => sum + parseInt(inp.value || 0), 0);
+                    if (total !== 100) {
+                        input.style.borderColor = '#e74c3c';
+                    } else {
+                        weightInputs.forEach(inp => inp.style.borderColor = '#bdc3c7');
+                    }
+                    calculateValues();
+                });
+            });
+
+            // Initial calculation
+            calculateValues();
+        });
+    </script>
+</body>
+</html>
